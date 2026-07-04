@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>History</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<div class="container">
+  <h1>📜 Your History</h1>
+
+  <div id="history-container">
+    Loading...
+  </div>
+</div>
+
+<script>
+function loadHistory() {
+    fetch('/get-history')
+    .then(res => res.json())
+    .then(data => {
+
+        let output = "";
+
+        if (data.length === 0) {
+            output = "<p>No history found</p>";
+        }
+
+        data.forEach(item => {
+            output += `
+                <div class="history-card">
+                    <h3>BMI: ${item.id}</h3>
+                    <pre>${item.plan}</pre>
+
+                    <button onclick="downloadPDF(${item.id})">
+                        Download PDF
+                    </button>
+                </div>
+            `;
+        });
+
+        document.getElementById('history-container').innerHTML = output;
+    });
+}
+
+function downloadPDF(id) {
+    window.location.href = `/download-pdf/${id}`;
+}
+
+// load on page start
+loadHistory();
+</script>
+
+</body>
+</html>

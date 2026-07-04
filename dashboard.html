@@ -1,0 +1,142 @@
+<!-- main.html -->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartRep AI - Dashboard</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+
+  <!-- BLUR BACKGROUND -->
+  <div class="bg-blur"></div>
+
+  <!-- NAVBAR -->
+  <nav>
+    <div class="logo">
+      <img src="\static\images\image\logo4.png" class="logo-img" alt="logo">
+      <span>SmartRepAI</span>
+    </div>
+
+    <div class="nav-actions">
+
+
+      <button onclick="downloadPDF()">Download PDF</button>
+      <div class="user-box">
+        {{ name }}
+        <span class="tooltip">{{ email }}</span>
+      </div>
+      <button class="logout" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTAINER -->
+  <div class="container">
+
+    <!-- INPUT BAR -->
+    <div class="input-card">
+      <h2>Your Fitness Details</h2>
+
+      <div class="form-grid">
+        <input type="number" id="height" min="0" placeholder="Height (cm)">
+        <input type="number" id="weight" min="0" placeholder="Weight (kg)">
+        <input type="number" id="age" min="0" placeholder="Age">
+
+        <select id="intensity">
+          <option disabled selected>Workout Intensity</option>
+          <option value="5-6 times">Weekly 5-6 times</option>
+          <option value="3-4 times">Weekly 3-4 times</option>
+          <option value="daily">High intensity daily</option>
+          <option value="none">No workout</option>
+        </select>
+
+        <select id="goal">
+          <option disabled selected>Goal</option>
+          <option value="muscle gain">Muscle Gain</option>
+          <option value="mass gain">Mass Gain</option>
+          <option value="weight loss">Weight Loss</option>
+        </select>
+
+
+
+
+      </div>
+
+      <div class="center-btn">
+        <button class="primary big" onclick="generatePlan()">Calculate BMI & Generate Plan</button>
+      </div>
+    </div>
+
+    <!-- RESULT SECTION -->
+    <div class="result-box" id="result">
+      <p>Your personalized fitness plan will appear here...</p>
+    </div>
+
+  </div>
+  <script>
+    function generatePlan() {
+      console.log("🔥 Button clicked");
+
+      const height = document.getElementById('height').value;
+      const weight = document.getElementById('weight').value;
+      const age = document.getElementById('age').value;
+      const goal = document.getElementById('goal').value;
+      const intensity = document.getElementById('intensity').value;
+
+      fetch('/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          height: height,
+          weight: weight,
+          age: age,
+          goal: goal,
+          intensity: intensity
+        })
+      })
+        .then(res => res.json())
+        .then(data => {
+          console.log("DATA:", data);
+
+          if (data.error) {
+            document.getElementById('result').innerHTML =
+              `<p style="color:red;">${data.error}</p>`;
+            return;
+          }
+
+          let formatted = data.plan
+            .replace(/\n/g, "<br>")
+            .replace(/Workout Plan:/g, "<h3>🏋️ Workout Plan</h3>")
+            .replace(/Diet Plan:/g, "<h3>🥗 Diet Plan</h3>")
+            .replace(/Tips:/g, "<h3>💡 Tips</h3>");
+
+          document.getElementById('result').innerHTML = `
+            <h2>BMI: ${data.bmi}</h2>
+            <div class="plan-box">${formatted}</div>
+        `;
+        })
+        .catch(err => {
+          console.error("❌ ERROR:", err);
+          document.getElementById('result').innerHTML =
+            "<p style='color:red;'>Something went wrong</p>";
+        });
+    }
+  </script>
+  <script>
+    function logout() {
+      window.location.href = "/logout";
+    }
+  </script>
+  <script>
+    function downloadPDF() {
+      window.location.href = "/download-pdf";
+    }
+  </script>
+
+  </script>
+</body>
+
+</html>
